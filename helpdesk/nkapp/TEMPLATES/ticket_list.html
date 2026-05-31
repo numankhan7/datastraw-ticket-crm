@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Support Tickets</h1>
+    <p class="text-muted mb-0">Track customer issues, status, and updates.</p>
+  </div>
+  <a href="{% url 'ticket_create' %}" class="btn btn-primary">Create Ticket</a>
+</div>
+
+<form method="get" id="ticket-filter-form" class="row g-2 align-items-end mb-4">
+  <div class="col-md-7">
+    <label for="search" class="form-label">Search</label>
+    <input
+      type="search"
+      name="search"
+      id="search"
+      value="{{ search_query }}"
+      class="form-control"
+      placeholder="Search by ID, name, email, title, or description"
+    >
+  </div>
+  <div class="col-md-3">
+    <label for="status" class="form-label">Status</label>
+    <select name="status" id="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-outline-secondary">Apply</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Title</th>
+        <th>Status</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td><a href="{% url 'ticket_detail' ticket.ticket_id %}">{{ ticket.ticket_id }}</a></td>
+        <td>
+          <div>{{ ticket.customer_name }}</div>
+          <div class="small text-muted">{{ ticket.customer_email }}</div>
+        </td>
+        <td>{{ ticket.subject }}</td>
+        <td><span class="badge text-bg-secondary">{{ ticket.status }}</span></td>
+        <td>{{ ticket.created_at|date:"M d, Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="text-center text-muted py-5">No tickets found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const filterForm = document.getElementById('ticket-filter-form');
+  const searchInput = document.getElementById('search');
+  const statusSelect = document.getElementById('status');
+  let searchTimer;
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => filterForm.requestSubmit(), 400);
+  });
+
+  statusSelect.addEventListener('change', () => filterForm.requestSubmit());
+</script>
+{% endblock content %}
